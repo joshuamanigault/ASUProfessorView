@@ -55,6 +55,28 @@ function getDifficultyColors(difficulty) {
     return { difficultyColor, difficultyBg }
 }
 
+const LOW_SAMPLE_THRESHOLD = 5;
+
+// How many ratings stand behind the score, and whether students would return.
+// The detailed card already lists its review count beside the rating.
+function createSummaryHtml(data, showCount) {
+    const numRatings = Number(data.numRatings) || 0;
+    if (numRatings <= 0) return '';
+
+    const parts = [];
+    if (showCount) {
+        const lowSample = numRatings < LOW_SAMPLE_THRESHOLD ? ' rmp-summary-low' : '';
+        parts.push(`<span class="rmp-summary-count${lowSample}">${numRatings} rating${numRatings === 1 ? '' : 's'}</span>`);
+    }
+    // Rate My Professor reports -1 when it has no would-take-again answers.
+    const wouldTakeAgain = Number(data.wouldTakeAgainPercent);
+    if (Number.isFinite(wouldTakeAgain) && wouldTakeAgain >= 0 && wouldTakeAgain <= 100) {
+        parts.push(`<span class="rmp-summary-again">${Math.round(wouldTakeAgain)}% would take again</span>`);
+    }
+    if (parts.length === 0) return '';
+    return `<div class="rmp-summary">${parts.join('<span class="rmp-summary-separator" aria-hidden="true">·</span>')}</div>`;
+}
+
 function createTagsHtml(tags) {
     if (!tags || !Array.isArray(tags) || tags.length === 0) return '';
     return `
@@ -128,6 +150,7 @@ function createProfessorCardTemplate(name, data, showTags, showCopyCourseNumberB
                 </div>
                 ` : ''}
             </div>
+            ${createSummaryHtml(data, false)}
             ${createTagsHtml(topTags)}
             ${showCopyCourseNumberButton ? createCopyCourseNumberButton() : ''}
         </div>
@@ -187,6 +210,7 @@ function createCompactCardTemplate(name, data, showTags, showCopyCourseNumberBut
                 <span class="rmp-stat-label">Difficulty</span>
             </div>
         </div>
+        ${createSummaryHtml(data, true)}
         ${createTagsHtml(topTags)}
         ${showCopyCourseNumberButton ? createCopyCourseNumberButton() : ''}
     `;

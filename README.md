@@ -46,6 +46,7 @@ A cross-browser extension that enhances the Arizona State University class catal
 - **Smart Caching**: Intelligent data caching reduces API calls and improves performance
 - **Customizable Display**: Choose between compact or detailed card views
 - **Tag Insights**: See the top 5 most common student tags for each professor
+- **Rating Context**: See how many ratings back each score and the share of students who would take the professor again
 - **Copy Class Numbers**: Copy a class's numeric registration number from any professor card
 - **Cross-Campus Support**: Searches across all ASU campuses (Tempe, Polytechnic, West)
 - **Seamless Integration**: Works natively on ASU's catalog search pages

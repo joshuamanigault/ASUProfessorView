@@ -222,6 +222,35 @@
   text-overflow: ellipsis;
 }
 
+/* Rating summary: rating count and would-take-again share */
+
+.rmp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.rmp-summary-separator {
+  color: #cbd5e1;
+}
+
+.rmp-summary-low {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.rmp-compact-card > .rmp-summary {
+  margin-top: 0;
+  padding: 0 12px 8px;
+  font-size: 10px;
+}
+
 /* Tag Styles */
 
 .rmp-tags {

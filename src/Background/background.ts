@@ -8,6 +8,7 @@ interface ProfessorData {
   avgDifficulty: number;
   numRatings: number;
   department: string;
+  wouldTakeAgainPercent?: number;
   topTags?: string[];
 }
 
