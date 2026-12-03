@@ -190,6 +190,26 @@ test('copies the current class number for each row, including shared and multipl
     assert.equal(copied.at(-1), '24567');
 });
 
+test('copies only the class number beside a syllabus link without changing the number cell', async t => {
+    const { doc, pending } = setup(t);
+    const copied = [];
+    setClipboard(doc, async value => { copied.push(value); });
+    const cell = doc.getElementById('single');
+    const numberCell = cell.closest('.class-accordion').querySelector('.number');
+    numberCell.innerHTML = '<div><span class="sr-only">Class number: </span>15449 <a href="https://catalog.apps.asu.edu/syllabus/15449">Syllabus</a></div>';
+    const originalMarkup = numberCell.innerHTML;
+    await flush();
+    pending.forEach(p => p.callback(response));
+    await flush();
+
+    cell.querySelector('.rmp-copy-course-number').click();
+    await flush();
+
+    assert.deepEqual(copied, ['15449']);
+    assert.equal(cell.querySelector('.rmp-copy-course-number-status').textContent, 'Copied!');
+    assert.equal(numberCell.innerHTML, originalMarkup);
+});
+
 test('stored options reach found and missing cards in both layouts', async t => {
     // Template tests cover the full rendering matrix; these cases verify storage wiring.
     for (const prefs of [
