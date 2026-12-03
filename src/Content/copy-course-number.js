@@ -6,7 +6,7 @@ function readClassNumber(cell) {
     if (!numberCell) return null;
 
     const content = numberCell.cloneNode(true);
-    content.querySelectorAll('.sr-only').forEach(label => label.remove());
+    content.querySelectorAll('.sr-only, a').forEach(element => element.remove());
     const number = content.textContent.trim();
     return /^\d+$/.test(number) ? number : null;
 }
