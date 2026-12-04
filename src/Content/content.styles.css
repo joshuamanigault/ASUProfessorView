@@ -209,6 +209,25 @@
   gap: 8px;
 }
 
+.rmp-compact-stat {
+  flex-shrink: 0;
+  align-self: flex-start;
+  text-align: center;
+}
+
+.rmp-compact-stat .rmp-stat-label {
+  margin-top: 4px;
+}
+
+.rmp-rating-count {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
 
 .rmp-compact-name {
   font-size: 12px;
@@ -220,6 +239,31 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Would-take-again share */
+
+.rmp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.rmp-summary-low {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.rmp-compact-card > .rmp-summary {
+  margin-top: 0;
+  padding: 0 12px 8px;
+  font-size: 10px;
 }
 
 /* Tag Styles */
@@ -343,16 +387,7 @@
 }
 
 .rmp-compact-card > .rmp-copy-course-number-container {
+  flex-wrap: wrap;
   margin-top: 0;
   padding: 0 12px 10px;
-}
-
-.rmp-compact-card .rmp-copy-course-number {
-  width: 28px;
-  min-height: 28px;
-  padding: 5px;
-}
-
-.rmp-compact-card .rmp-copy-course-number-label {
-  display: none;
 }

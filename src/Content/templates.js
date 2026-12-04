@@ -55,6 +55,32 @@ function getDifficultyColors(difficulty) {
     return { difficultyColor, difficultyBg }
 }
 
+const LOW_SAMPLE_THRESHOLD = 5;
+
+// Keep the sample size beside the score it describes.
+function createRatingCountHtml(data) {
+    const numRatings = Number(data.numRatings) || 0;
+    if (!Number.isFinite(numRatings) || numRatings <= 0) return '';
+
+    const lowSample = numRatings < LOW_SAMPLE_THRESHOLD ? ' rmp-summary-low' : '';
+    return `<span class="rmp-rating-count${lowSample}">${numRatings} rating${numRatings === 1 ? '' : 's'}</span>`;
+}
+
+function createSummaryHtml(data) {
+    const numRatings = Number(data.numRatings) || 0;
+    if (numRatings <= 0) return '';
+
+    // Rate My Professor reports -1 when it has no would-take-again answers.
+    const raw = data.wouldTakeAgainPercent;
+    if (raw == null || (typeof raw === 'string' && raw.trim() === '')) return '';
+
+    const wouldTakeAgain = Number(raw);
+    if (Number.isFinite(wouldTakeAgain) && wouldTakeAgain >= 0 && wouldTakeAgain <= 100) {
+        return `<div class="rmp-summary"><span class="rmp-summary-again">${Math.round(wouldTakeAgain)}% would take again</span></div>`;
+    }
+    return '';
+}
+
 function createTagsHtml(tags) {
     if (!tags || !Array.isArray(tags) || tags.length === 0) return '';
     return `
@@ -128,6 +154,7 @@ function createProfessorCardTemplate(name, data, showTags, showCopyCourseNumberB
                 </div>
                 ` : ''}
             </div>
+            ${createSummaryHtml(data)}
             ${createTagsHtml(topTags)}
             ${showCopyCourseNumberButton ? createCopyCourseNumberButton() : ''}
         </div>
@@ -174,19 +201,21 @@ function createCompactCardTemplate(name, data, showTags, showCopyCourseNumberBut
     return `
         <div class="rmp-compact-card-content">
             <div class="rmp-compact-name">${createProfessorNameHtml(name, data.legacyId)}</div>
-            <div>
+            <div class="rmp-compact-stat">
                 <div class="rmp-rating-badge" style="background-color: ${ratingBg}; color: ${ratingColor};">
                     ${rating ? rating.toFixed(1) : 'N/A'}
                 </div>
                 <span class="rmp-stat-label">Rating</span>
+                ${createRatingCountHtml(data)}
             </div>
-            <div>
+            <div class="rmp-compact-stat">
                 <div class="rmp-rating-badge" style="background-color: ${difficultyBg}; color: ${difficultyColor};">
                     ${difficulty ? difficulty.toFixed(1) : 'N/A'}
                 </div>
                 <span class="rmp-stat-label">Difficulty</span>
             </div>
         </div>
+        ${createSummaryHtml(data)}
         ${createTagsHtml(topTags)}
         ${showCopyCourseNumberButton ? createCopyCourseNumberButton() : ''}
     `;

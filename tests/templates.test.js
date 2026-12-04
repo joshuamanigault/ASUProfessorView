@@ -103,3 +103,49 @@ test('every card layout renders one accessible copy action only when enabled', t
         }
     }
 });
+
+test('summary shows how many ratings back the score and the would-take-again share when known', t => {
+    const dom = new JSDOM();
+    globalThis.document = dom.window.document;
+    t.after(() => { dom.window.close(); delete globalThis.document; });
+    const rated = { avgRating: 3.7, numRatings: 349, wouldTakeAgainPercent: 67.6 };
+    // A single rating is flagged, and RMP's -1 "unknown" sentinel is never shown as a percentage.
+    const single = { avgRating: 5, numRatings: 1, wouldTakeAgainPercent: -1 };
+
+    const compact = createCompactCard('Professor Name', rated, false);
+    assert.equal(compact.querySelector('.rmp-compact-stat .rmp-rating-count').textContent, '349 ratings');
+    assert.equal(compact.querySelector('.rmp-summary-again').textContent, '68% would take again');
+    assert.equal(compact.querySelector('.rmp-summary-low'), null);
+    const compactSingle = createCompactCard('Professor Name', single, false);
+    assert.equal(compactSingle.querySelector('.rmp-summary-low').textContent, '1 rating');
+    assert.equal(compactSingle.querySelector('.rmp-summary-again'), null);
+
+    // The detailed card keeps its existing review count, so the summary adds only the new figure.
+    const full = createProfessorCard('Professor Name', rated, false);
+    assert.equal(full.querySelector('.rmp-rating-count'), null);
+    assert.equal(full.querySelector('.rmp-summary-again').textContent, '68% would take again');
+    assert.equal(createProfessorCard('Professor Name', single, false).querySelector('.rmp-summary'), null);
+
+    // Missing return-rate data must not hide the sample size or imply zero percent.
+    for (const wouldTakeAgainPercent of [undefined, null, '', '  ', '\t\n']) {
+        const data = { ...rated, wouldTakeAgainPercent };
+        const compact = createCompactCard('Professor Name', data, false);
+        assert.equal(compact.querySelector('.rmp-rating-count').textContent, '349 ratings');
+        assert.equal(compact.querySelector('.rmp-summary'), null);
+        assert.equal(createProfessorCard('Professor Name', data, false).querySelector('.rmp-summary'), null);
+    }
+    for (const create of [createProfessorCard, createCompactCard]) {
+        assert.equal(create('Professor Name', { ...rated, wouldTakeAgainPercent: 0 }, false)
+            .querySelector('.rmp-summary-again').textContent, '0% would take again');
+    }
+
+    const hostile = '<img src=x onerror=alert(1)>';
+    for (const create of [createProfessorCard, createCompactCard]) {
+        for (const numRatings of [undefined, null, 0, 'many', hostile]) {
+            const card = create('Professor Name', { numRatings, wouldTakeAgainPercent: 80 }, false);
+            assert.equal(card.querySelector('.rmp-summary'), null);
+            assert.equal(card.querySelector('img, [onerror]'), null);
+        }
+        assert.equal(create('Professor Name', { numRatings: 9, wouldTakeAgainPercent: hostile }, false).querySelector('.rmp-summary-again'), null);
+    }
+});
