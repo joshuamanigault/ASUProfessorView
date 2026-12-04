@@ -113,7 +113,7 @@ test('summary shows how many ratings back the score and the would-take-again sha
     const single = { avgRating: 5, numRatings: 1, wouldTakeAgainPercent: -1 };
 
     const compact = createCompactCard('Professor Name', rated, false);
-    assert.equal(compact.querySelector('.rmp-summary-count').textContent, '349 ratings');
+    assert.equal(compact.querySelector('.rmp-compact-stat .rmp-rating-count').textContent, '349 ratings');
     assert.equal(compact.querySelector('.rmp-summary-again').textContent, '68% would take again');
     assert.equal(compact.querySelector('.rmp-summary-low'), null);
     const compactSingle = createCompactCard('Professor Name', single, false);
@@ -122,9 +122,22 @@ test('summary shows how many ratings back the score and the would-take-again sha
 
     // The detailed card keeps its existing review count, so the summary adds only the new figure.
     const full = createProfessorCard('Professor Name', rated, false);
-    assert.equal(full.querySelector('.rmp-summary-count'), null);
+    assert.equal(full.querySelector('.rmp-rating-count'), null);
     assert.equal(full.querySelector('.rmp-summary-again').textContent, '68% would take again');
     assert.equal(createProfessorCard('Professor Name', single, false).querySelector('.rmp-summary'), null);
+
+    // Missing return-rate data must not hide the sample size or imply zero percent.
+    for (const wouldTakeAgainPercent of [undefined, null, '', '  ', '\t\n']) {
+        const data = { ...rated, wouldTakeAgainPercent };
+        const compact = createCompactCard('Professor Name', data, false);
+        assert.equal(compact.querySelector('.rmp-rating-count').textContent, '349 ratings');
+        assert.equal(compact.querySelector('.rmp-summary'), null);
+        assert.equal(createProfessorCard('Professor Name', data, false).querySelector('.rmp-summary'), null);
+    }
+    for (const create of [createProfessorCard, createCompactCard]) {
+        assert.equal(create('Professor Name', { ...rated, wouldTakeAgainPercent: 0 }, false)
+            .querySelector('.rmp-summary-again').textContent, '0% would take again');
+    }
 
     const hostile = '<img src=x onerror=alert(1)>';
     for (const create of [createProfessorCard, createCompactCard]) {

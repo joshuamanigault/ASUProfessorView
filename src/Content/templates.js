@@ -57,30 +57,28 @@ function getDifficultyColors(difficulty) {
 
 const LOW_SAMPLE_THRESHOLD = 5;
 
-// How many ratings stand behind the score, and whether students would return.
-// The detailed card already lists its review count beside the rating.
-function createSummaryHtml(data, showCount) {
+// Keep the sample size beside the score it describes.
+function createRatingCountHtml(data) {
+    const numRatings = Number(data.numRatings) || 0;
+    if (!Number.isFinite(numRatings) || numRatings <= 0) return '';
+
+    const lowSample = numRatings < LOW_SAMPLE_THRESHOLD ? ' rmp-summary-low' : '';
+    return `<span class="rmp-rating-count${lowSample}">${numRatings} rating${numRatings === 1 ? '' : 's'}</span>`;
+}
+
+function createSummaryHtml(data) {
     const numRatings = Number(data.numRatings) || 0;
     if (numRatings <= 0) return '';
 
-    const parts = [];
-    if (showCount) {
-        const lowSample = numRatings < LOW_SAMPLE_THRESHOLD ? ' rmp-summary-low' : '';
-        parts.push(`<span class="rmp-summary-count${lowSample}">${numRatings} rating${numRatings === 1 ? '' : 's'}</span>`);
-    }
     // Rate My Professor reports -1 when it has no would-take-again answers.
-    // handle null and empty string
     const raw = data.wouldTakeAgainPercent;
-    if ( raw == null || (typeof raw === 'string' && raw.trim() === '')) {
-        return parts.length > 0 ? `<div class="rmp-summary">${parts.join('<span class="rmp-summary-separator" aria-hidden="true">·</span>')}</div>` : '';
-    } 
+    if (raw == null || (typeof raw === 'string' && raw.trim() === '')) return '';
 
-    const wouldTakeAgain = Number(data.wouldTakeAgainPercent);
+    const wouldTakeAgain = Number(raw);
     if (Number.isFinite(wouldTakeAgain) && wouldTakeAgain >= 0 && wouldTakeAgain <= 100) {
-        parts.push(`<span class="rmp-summary-again">${Math.round(wouldTakeAgain)}% would take again</span>`);
+        return `<div class="rmp-summary"><span class="rmp-summary-again">${Math.round(wouldTakeAgain)}% would take again</span></div>`;
     }
-    if (parts.length === 0) return '';
-    return `<div class="rmp-summary">${parts.join('<span class="rmp-summary-separator" aria-hidden="true">·</span>')}</div>`;
+    return '';
 }
 
 function createTagsHtml(tags) {
@@ -156,7 +154,7 @@ function createProfessorCardTemplate(name, data, showTags, showCopyCourseNumberB
                 </div>
                 ` : ''}
             </div>
-            ${createSummaryHtml(data, false)}
+            ${createSummaryHtml(data)}
             ${createTagsHtml(topTags)}
             ${showCopyCourseNumberButton ? createCopyCourseNumberButton() : ''}
         </div>
@@ -203,20 +201,21 @@ function createCompactCardTemplate(name, data, showTags, showCopyCourseNumberBut
     return `
         <div class="rmp-compact-card-content">
             <div class="rmp-compact-name">${createProfessorNameHtml(name, data.legacyId)}</div>
-            <div>
+            <div class="rmp-compact-stat">
                 <div class="rmp-rating-badge" style="background-color: ${ratingBg}; color: ${ratingColor};">
                     ${rating ? rating.toFixed(1) : 'N/A'}
                 </div>
                 <span class="rmp-stat-label">Rating</span>
+                ${createRatingCountHtml(data)}
             </div>
-            <div>
+            <div class="rmp-compact-stat">
                 <div class="rmp-rating-badge" style="background-color: ${difficultyBg}; color: ${difficultyColor};">
                     ${difficulty ? difficulty.toFixed(1) : 'N/A'}
                 </div>
                 <span class="rmp-stat-label">Difficulty</span>
             </div>
         </div>
-        ${createSummaryHtml(data, true)}
+        ${createSummaryHtml(data)}
         ${createTagsHtml(topTags)}
         ${showCopyCourseNumberButton ? createCopyCourseNumberButton() : ''}
     `;

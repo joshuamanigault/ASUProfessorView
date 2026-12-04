@@ -209,6 +209,25 @@
   gap: 8px;
 }
 
+.rmp-compact-stat {
+  flex-shrink: 0;
+  align-self: flex-start;
+  text-align: center;
+}
+
+.rmp-compact-stat .rmp-stat-label {
+  margin-top: 4px;
+}
+
+.rmp-rating-count {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
 
 .rmp-compact-name {
   font-size: 12px;
@@ -222,7 +241,7 @@
   text-overflow: ellipsis;
 }
 
-/* Rating summary: rating count and would-take-again share */
+/* Would-take-again share */
 
 .rmp-summary {
   display: flex;
@@ -234,10 +253,6 @@
   font-weight: 500;
   line-height: 1.4;
   color: #6b7280;
-}
-
-.rmp-summary-separator {
-  color: #cbd5e1;
 }
 
 .rmp-summary-low {
