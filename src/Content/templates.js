@@ -69,6 +69,12 @@ function createSummaryHtml(data, showCount) {
         parts.push(`<span class="rmp-summary-count${lowSample}">${numRatings} rating${numRatings === 1 ? '' : 's'}</span>`);
     }
     // Rate My Professor reports -1 when it has no would-take-again answers.
+    // handle null and empty string
+    const raw = data.wouldTakeAgainPercent;
+    if ( raw == null || (typeof raw === 'string' && raw.trim() === '')) {
+        return parts.length > 0 ? `<div class="rmp-summary">${parts.join('<span class="rmp-summary-separator" aria-hidden="true">·</span>')}</div>` : '';
+    } 
+
     const wouldTakeAgain = Number(data.wouldTakeAgainPercent);
     if (Number.isFinite(wouldTakeAgain) && wouldTakeAgain >= 0 && wouldTakeAgain <= 100) {
         parts.push(`<span class="rmp-summary-again">${Math.round(wouldTakeAgain)}% would take again</span>`);
